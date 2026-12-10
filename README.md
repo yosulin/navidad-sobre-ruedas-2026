@@ -1,2 +1,38 @@
-# navidad-sobre-ruedas-2026
-Guía de viaje en autocaravana · Navidad sobre ruedas 2026
+# Navidad sobre ruedas 2026
+
+Guía móvil en castellano para el viaje en autocaravana del 12 al 20 de diciembre de 2026. Web estática, sin instalación ni compilación.
+
+## Uso local
+
+Servir este directorio con un servidor HTTP estático. Abrir la dirección indicada por el servidor. También puede abrirse `index.html` directamente, con limitaciones en el guardado y sin service worker.
+
+## GitHub Pages
+
+Subir los archivos a la raíz del repositorio `navidad-sobre-ruedas-2026`. En Settings > Pages, elegir Deploy from a branch, rama `main`, carpeta `/ (root)`. No se necesita un workflow ni dependencias. `.nojekyll` evita el procesado Jekyll.
+
+Publicación autorizada por el propietario para divulgar el itinerario con sus fechas y lugares. Destino: https://yosulin.github.io/navidad-sobre-ruedas-2026/
+
+## Contenido y límites
+
+- Calendario basado en el cuaderno familiar. Mulhouse es opcional; Europa-Park ocupa todo el día.
+- Las distancias y tiempos son márgenes de planificación, no resultados de un cálculo de rutas. Recalcular según las dimensiones, peso, tráfico y ruta elegida. Los enlaces de Google Maps no validan gálibos ni restricciones de autocaravanas.
+- Pernoctas: las verificaciones y pendientes se indican por separado en cada ficha. No se afirma que todas estén valladas, vigiladas, abiertas o disponibles. No hay reservas hechas.
+- Metz: camping #9365 cerrado en invierno; área exterior #8640 distinta, con reseñas de diciembre y limitaciones de capacidad, acceso y electricidad. La preferencia por recinto cerrado sigue pendiente.
+- Meteorología bajo consulta: Open-Meteo, fechas exactas de cada destino, hasta 16 días de horizonte y copia local con fecha. Si falta un día, se muestra sin previsión. No se precargan valores ficticios.
+- Las listas, visitas y presupuesto se guardan por navegador mediante localStorage; sin sincronización entre móviles. Exportación e importación JSON para trasladar una copia manualmente.
+- Lectura offline de los archivos locales con service worker tras cargar la guía por HTTP localhost o HTTPS. Fotos y servicios externos requieren conexión.
+- La guía no contiene nombres familiares, edad de menores, matrículas, documentos ni números de reservas. El PDF original no se incluye en el repositorio.
+
+## Fuentes
+
+Enlaces oficiales y fichas de Park4Night dentro de la guía. Consultados el 10 de diciembre de 2026. Cada fuente mantiene su propio contenido y condiciones.
+
+Imagen de portada enlazada a Wikimedia Commons, autor Obscuritatemmortumbm, licencia CC BY-SA 3.0. Encuadre visual adaptado con CSS; atribución y licencia enlazadas en portada. No se redistribuye una copia de la fotografía. Datos meteorológicos de Open-Meteo, CC BY 4.0. Icono SVG original. Mapa opcional con Leaflet 1.9.4 (BSD-2-Clause, https://leafletjs.com/) y cartografía OpenStreetMap con atribución visible; requiere conexión.
+
+## Archivos
+
+`data.js`: ruta y contenido. `app.js`: interacción, guardado y meteorología. `styles.css`: estilos y versión imprimible. `sw.js`: caché local. `manifest.webmanifest` e `icon.svg`: acceso desde pantalla de inicio.
+
+## Comprobaciones realizadas
+
+Sintaxis de los tres scripts; carga HTTP local; búsqueda de destinos; marcado de visitas y persistencia tras recargar; suma y guardado del presupuesto; consulta real de Open-Meteo; vista móvil de 390 px sin desbordamiento horizontal; carga del mapa. Las funciones de importación e impresión están implementadas, sin una prueba de impresión física.
