@@ -31,8 +31,16 @@ Imagen de portada enlazada a Wikimedia Commons, autor Obscuritatemmortumbm, lice
 
 ## Archivos
 
-`data.js`: ruta y contenido. `app.js`: interacción, guardado y meteorología. `styles.css`: estilos y versión imprimible. `sw.js`: caché local. `manifest.webmanifest` e `icon.svg`: acceso desde pantalla de inicio.
+`data.js`: ruta y contenido. `places.js`: alternativas de pernocta y bienes UNESCO. `app.js`: interacción, guardado y meteorología. `styles.css`: estilos y versión imprimible. `sw.js`: caché local. `manifest.webmanifest` e `icon.svg`: acceso desde pantalla de inicio.
 
 ## Comprobaciones realizadas
 
 Sintaxis de los tres scripts; carga HTTP local; búsqueda de destinos; marcado de visitas y persistencia tras recargar; suma y guardado del presupuesto; consulta real de Open-Meteo; vista móvil de 390 px sin desbordamiento horizontal; carga del mapa. Las funciones de importación e impresión están implementadas, sin una prueba de impresión física.
+
+## Actualización: alternativas y Patrimonio Mundial
+
+32 lugares distintos de pernocta, repartidos en 13 grupos (dos o tres opciones por destino; algunas bases regionales aparecen en varios grupos). Incluye los destinos de paso y Remich. Las fichas describen control de acceso acreditado, apertura publicada para invierno/Navidad, servicios, llegada, uso familiar y condiciones pendientes. No se garantiza seguridad absoluta ni disponibilidad. Se excluyen áreas de servicio de autopista y campings con cierre de invierno conocido. Riom y Châtel-Guyon sustituyen la dependencia de Les Pistes para la llegada tardía.
+
+UNESCO: cinco destinos previstos con bienes inscritos y ocho oportunidades opcionales, con ficha oficial, contexto del corredor y propuesta familiar. La distinción se atribuye al bien concreto. Filtro en la guía, marcas doradas del mapa y capa opcional de cercanías. No se ha recalculado cada desvío ni confirmado una estación de combustible compatible con el vehículo; los enlaces permiten comprobarlo.
+
+Verificación de esta actualización: integridad de los 13 grupos y mínimo de dos opciones distintas, filtro de cinco destinos UNESCO, ocho fichas opcionales, selector de pernoctas, 22 marcadores del mapa con la capa activada y 14 sin ella; vista móvil de 390 px sin desbordamiento. Fuentes por ficha, consultadas el 10/12/2026.
