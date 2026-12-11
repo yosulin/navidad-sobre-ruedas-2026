@@ -1,33 +1,49 @@
 (() => {
 'use strict';
-const $=s=>document.querySelector(s),button=$('#install-app'),help=$('#install-help');
-const standalone=window.matchMedia('(display-mode: standalone)');
-let installPrompt=null,registration=null,preparing=false;
-const installed=()=>standalone.matches||navigator.standalone===true;
-function installState(){
-  if(installed()){
-    button.hidden=true;
-    $('#install-status').textContent='Estás usando la guía como aplicación.';
-  }
+const $=s=>document.querySelector(s),buttons=Array.from(document.querySelectorAll('[data-install]')),help=$('#install-help'),reminder=$('#install-reminder'),dialog=$('#install-dialog');
+const standalone=window.matchMedia('(display-mode: standalone)'),REMINDER_KEY='navidad-2026-install-reminder';
+let installPrompt=null,registration=null,preparing=false,installing=false,installedInSession=false,postponedUntil=0;
+const installed=()=>installedInSession||standalone.matches||navigator.standalone===true;
+function reminderDismissed(){if(postponedUntil>Date.now())return true;try{const until=Number(localStorage.getItem(REMINDER_KEY));return Number.isFinite(until)&&until>Date.now();}catch{return false;}}
+function updateInstallUI(){
+const isInstalled=installed();buttons.forEach(b=>b.hidden=isInstalled);
+reminder.hidden=isInstalled||reminderDismissed()||!$('#app .hero-panel');
+if(isInstalled){help.open=false;help.hidden=true;$('#install-status').textContent='Estás usando la guía como aplicación.';}else help.hidden=false;
 }
+function postponeReminder(){postponedUntil=Date.now()+24*60*60*1000;try{localStorage.setItem(REMINDER_KEY,String(postponedUntil));}catch{}reminder.hidden=true;}
+$('#install-later').addEventListener('click',postponeReminder);
+function openInstallHelp(){
+const ua=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),platform=ios?'ios':/Android/.test(ua)?'android':'desktop';
+document.querySelectorAll('[data-install-platform]').forEach(block=>block.hidden=block.dataset.installPlatform!==platform);
+if(dialog&&typeof dialog.showModal==='function'){
+if(!dialog.open)dialog.showModal();
+}else{help.open=true;help.scrollIntoView?.({behavior:'smooth',block:'center'});}
+}
+$('#install-dialog-close').addEventListener('click',()=>dialog.close());
+$('#install-dialog-done').addEventListener('click',()=>dialog.close());
 window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();installPrompt=event;
-  if(!installed())button.hidden=false;
+event.preventDefault();installPrompt=event;updateInstallUI();
 });
 window.addEventListener('appinstalled',()=>{
-  installPrompt=null;button.hidden=true;help.open=false;
-  $('#install-status').textContent='Guía instalada. Ábrela desde su icono con conexión y espera a que indique «Guía lista sin conexión».';
+installPrompt=null;installedInSession=true;updateInstallUI();if(dialog.open)dialog.close();
+$('#install-status').textContent='Guía instalada. Ábrela desde su icono con conexión y espera a que indique «Guía lista sin conexión».';
 });
-button.addEventListener('click',async()=>{
-  if(!installPrompt){help.open=true;$('#install-status').textContent='Sigue los pasos para tu dispositivo que aparecen debajo.';return;}
-  const prompt=installPrompt;installPrompt=null;button.disabled=true;
-  try{
-    await prompt.prompt();const choice=await prompt.userChoice;
-    $('#install-status').textContent=choice.outcome==='accepted'?'Instalación aceptada. Abre la guía desde su nuevo icono.':'Puedes instalarla más adelante desde el menú del navegador.';
-  }catch{help.open=true;$('#install-status').textContent='Puedes instalarla desde el menú del navegador. Consulta los pasos de tu dispositivo.';}
-  finally{button.disabled=false;}
-});
-standalone.addEventListener?.('change',installState);installState();
+async function requestInstall(){
+if(installing||installed())return;
+if(!installPrompt){openInstallHelp();return;}
+const prompt=installPrompt;installPrompt=null;installing=true;buttons.forEach(b=>b.disabled=true);
+try{
+await prompt.prompt();const choice=await prompt.userChoice;
+$('#install-status').textContent=choice.outcome==='accepted'?'Instalación aceptada. Abre la guía desde su nuevo icono.':'Puedes instalarla más adelante desde el botón «Instalar» o el menú del navegador.';
+if(choice.outcome==='accepted')postponeReminder();
+}catch{openInstallHelp();$('#install-status').textContent='Puedes instalarla desde el menú del navegador. Consulta los pasos de tu dispositivo.';}
+finally{installing=false;buttons.forEach(b=>b.disabled=false);updateInstallUI();}
+}
+buttons.forEach(button=>button.addEventListener('click',requestInstall));
+standalone.addEventListener?.('change',updateInstallUI);
+// The dashboard is re-rendered when switching sections; install controls stay outside it.
+new MutationObserver(updateInstallUI).observe($('#app'),{childList:true});
+updateInstallUI();
 function connectionState(){
   const offline=navigator.onLine===false,el=$('#connection-status');
   el.textContent=offline?'Sin conexión':'En línea';el.classList.toggle('is-offline',offline);

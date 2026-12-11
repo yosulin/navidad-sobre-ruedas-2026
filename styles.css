@@ -6,3 +6,27 @@
 @media print{.masthead,.main-nav,.mobile-nav,.carousel,.trip-tools,.tabs,.btn,.text-btn,.hour-control input,.footer{display:none}.page{padding:0}.card,.sleep-card{break-inside:avoid}.hero-panel,.destination-top{background:#fff;color:var(--green);border:1px solid var(--line)}.hero-copy>p,.destination-top p{color:var(--ink)}}
 
 .install-panel{max-width:1180px;margin:0 auto 100px;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:.875rem}.install-panel h2{font-size:1.35rem;margin:0 0 7px}.install-panel p{margin:8px 0}.install-panel .row{justify-content:space-between}.install-panel .actions{display:flex;gap:8px;flex-wrap:wrap}.install-panel .small{font-size:.8rem}.connection-state{font-size:.75rem;font-weight:600;color:#335e49}.connection-state.is-offline{color:#8f672d}.install-panel details{font-size:.875rem}.install-panel ul{padding-left:22px}.install-panel li{margin:8px 0}#install-status:empty{display:none}@media(max-width:1240px){.install-panel{margin-left:30px;margin-right:30px}}@media(max-width:700px){.install-panel{margin:0 18px 30px;padding:20px}.install-panel .row{align-items:flex-start}}@media print{.install-panel{display:none}}
+
+/* Installation stays accessible in the header; the reminder is confined to the dashboard. */
+.install-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 13px;background:var(--green);color:#fff;border:1px solid var(--green);border-radius:6px;flex-shrink:0;font-weight:600;font-size:.875rem}
+.install-shortcut svg{display:block;width:20px;height:20px;flex-shrink:0}
+.install-reminder{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:15px;max-width:1180px;margin:22px auto 0;padding:19px 22px;background:#fff8e9;border:1px solid #d6b66e;border-left:4px solid var(--gold);border-radius:8px}
+.install-reminder-icon{display:flex;align-items:center;justify-content:center;width:38px;height:42px;border-radius:6px;background:#f1dfb8;color:var(--green)}
+.install-reminder-icon svg{width:24px;height:24px}
+.install-reminder h2{font:600 1.05rem/1.35 'Segoe UI',system-ui,sans-serif;letter-spacing:0;margin:0 0 4px}
+.install-reminder p{font-size:.875rem;line-height:1.5;color:#536558;margin:0}
+.install-reminder-actions{display:flex;gap:15px;align-items:center}
+.install-reminder-actions .text-btn{white-space:nowrap;min-height:44px}
+.install-dialog{width:min(510px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:26px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:#fff;box-shadow:0 12px 70px #102e2740;overflow-y:auto}
+.install-dialog::backdrop{background:#102e2780}
+.install-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.install-dialog-heading h2{font-size:1.9rem;margin:0}
+.install-dialog-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;background:#edf3ee;border:0;border-radius:6px;font-size:1.8rem;line-height:1;color:var(--green)}
+.install-dialog h3{margin:22px 0 10px}
+.install-dialog ol{padding-left:23px}
+.install-dialog li{margin:12px 0}
+.install-dialog-note{font-size:.875rem;line-height:1.6;background:#edf3ee;border-left:3px solid #759b7f;padding:14px;margin:20px 0}
+@media(max-width:1240px){.install-reminder{margin-left:30px;margin-right:30px}}
+@media(max-width:700px){.mast-inner{gap:12px}.mast-inner:has(.install-shortcut:not([hidden]))>.badge{display:none}.install-shortcut{gap:6px;padding:9px 10px}.install-reminder{margin:18px 18px 0;padding:16px;grid-template-columns:34px minmax(0,1fr);gap:10px 12px}.install-reminder-icon{width:34px;height:38px}.install-reminder-actions{grid-column:1/-1;gap:20px}.install-dialog{padding:21px}.install-dialog-heading h2{font-size:1.65rem}}
+@media(min-width:701px) and (max-width:900px){.mast-inner{gap:12px}.brand{font-size:.875rem;gap:8px}.main-nav button{padding:10px 11px}.install-shortcut{padding:9px 10px}}
+@media print{.install-shortcut,.install-reminder,.install-dialog{display:none!important}}
