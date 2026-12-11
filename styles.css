@@ -43,3 +43,26 @@
 @media(max-width:1100px){.weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.weather-grid{grid-template-columns:1fr;gap:16px}.weather-card{padding:22px}.weather-card-heading{min-height:60px}.weather-icon{width:64px;height:64px}}
 @media print{.weather-grid{display:block}.weather-card{box-shadow:none;break-inside:avoid;max-width:440px}.rain-selector{display:none}.rain-area{fill:#8bbdd1!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Installation and the offline download state, separate from personal trip data. */
+.app-panel{max-width:1260px;margin:32px auto 0;padding:24px 28px;background:#fff;border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:1fr auto;gap:14px 28px}
+.app-panel-intro{display:flex;align-items:center;gap:16px;min-width:0}
+.app-panel-intro img{border-radius:12px;flex-shrink:0}
+.app-panel h2{font-size:1.55rem;letter-spacing:-.02em;margin:0 0 5px}
+.app-panel p{margin:0;font-size:.875rem}
+.app-panel-intro p{color:var(--muted)}
+.app-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.app-panel-actions .button{font-size:.875rem}
+.app-panel-status{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.connection-status{font-size:.75rem;font-weight:700;border-radius:4px;padding:3px 8px;background:#e6eee6;color:#285d46;white-space:nowrap}
+.connection-status.is-offline{background:#fff0d6;color:#70420a}
+.app-panel .app-panel-note{grid-column:1/-1;color:var(--muted);font-size:.8rem}
+.app-panel details{grid-column:1/-1;font-size:.875rem}
+.app-panel summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0}
+.app-panel details ul{padding-left:22px;margin:6px 0 14px}
+.app-panel details li{margin:8px 0}
+.app-panel #install-status{grid-column:1/-1}
+.app-panel #install-status:empty{display:none}
+@media(max-width:1400px){.app-panel{margin-left:5vw;margin-right:5vw}}
+@media(max-width:760px){.app-panel{grid-template-columns:1fr;margin:24px 22px 0;padding:20px;gap:12px}.app-panel-intro{align-items:flex-start;gap:12px}.app-panel h2{font-size:1.35rem;line-height:1.15}.app-panel-intro img{width:48px;height:48px}.app-panel-actions{display:grid;grid-template-columns:1fr}.app-panel-actions .button{width:100%}.app-panel-status{display:block}.app-panel-status p{margin-top:8px}}
+@media print{.app-panel{display:none}}

@@ -160,7 +160,13 @@ input.closest('.weather-card').querySelectorAll('.rain-point').forEach(bar=>bar.
 });
 renderWeather(weatherCache?.items||[],weatherCache?.stamp);
 async function loadWeather(){
-const btn=$('#refresh-weather');if(btn.disabled)return;btn.disabled=true;$('#weather-status').textContent='Consultando el tiempo y la lluvia por horas en las fechas de la ruta…';
+const btn=$('#refresh-weather');if(btn.disabled)return;
+if(navigator.onLine===false){
+renderWeather(weatherCache?.items||[],weatherCache?.stamp);
+$('#weather-status').textContent=weatherCache?'Sin conexión. Última previsión guardada: '+new Date(weatherCache.stamp).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (hora de Madrid).':'Sin conexión. Consulta el tiempo con internet para guardar las previsiones de la ruta.';
+return;
+}
+btn.disabled=true;$('#weather-status').textContent='Consultando el tiempo y la lluvia por horas en las fechas de la ruta…';
 try{
 const cs=T.cities;
 const params=new URLSearchParams({latitude:cs.map(c=>c.lat).join(','),longitude:cs.map(c=>c.lon).join(','),daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max',hourly:'precipitation_probability,precipitation',timezone:'Europe/Madrid',forecast_days:'16',precipitation_unit:'mm',wind_speed_unit:'kmh'});
@@ -194,7 +200,6 @@ weatherObserver.disconnect();if(needsWeather())loadWeather();
 weatherObserver.observe($('#tiempo'));
 }else if(needsWeather())loadWeather();
 save();
-if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offline-status').textContent='Guía y listas guardadas para abrir sin conexión en este navegador. Las fotografías, la previsión nueva y los enlaces externos necesitan internet.';}).catch(()=>{$('#offline-status').textContent='No se pudo activar la lectura sin conexión. Puedes imprimir la guía.';});}
-else $('#offline-status').textContent='Para activar la lectura sin conexión, abre la guía desde su servidor web.';
+
 })();
 

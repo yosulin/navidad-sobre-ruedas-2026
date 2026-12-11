@@ -1,1 +1,53 @@
-{"name":"Navidad sobre ruedas 2026","short_name":"Nuestro viaje","lang":"es","start_url":"./","scope":"./","display":"standalone","background_color":"#f8faf8","theme_color":"#143d35","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "id": "./",
+  "name": "Navidad sobre ruedas 2026",
+  "short_name": "Nuestro viaje",
+  "description": "Nuestra guía de Navidad en autocaravana: ruta, visitas, pernoctas, listas y última previsión disponibles sin conexión.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8faf8",
+  "theme_color": "#143d35",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "La ruta",
+      "url": "./#ruta"
+    },
+    {
+      "name": "El tiempo",
+      "url": "./#tiempo"
+    },
+    {
+      "name": "Pernoctas",
+      "url": "./#dormir"
+    }
+  ],
+  "prefer_related_applications": false
+}

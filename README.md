@@ -20,7 +20,7 @@ Publicación autorizada por el propietario para divulgar el itinerario con sus f
 - Metz: camping #9365 cerrado en invierno; área exterior #8640 distinta, con reseñas de diciembre y limitaciones de capacidad, acceso y electricidad. La preferencia por recinto cerrado sigue pendiente.
 - Meteorología bajo consulta: Open-Meteo, fechas exactas de cada destino, hasta 16 días de horizonte y copia local con fecha. Si falta un día, se muestra sin previsión. No se precargan valores ficticios.
 - Las listas, visitas y presupuesto se guardan por navegador mediante localStorage; sin sincronización entre móviles. Exportación e importación JSON para trasladar una copia manualmente.
-- Lectura offline de los archivos locales con service worker tras cargar la guía por HTTP localhost o HTTPS. Fotos y servicios externos requieren conexión.
+- Lectura offline de los archivos locales con service worker tras cargar la guía por HTTP localhost o HTTPS. La foto de portada, el mapa geográfico y los servicios externos requieren conexión.
 - La guía no contiene nombres familiares, edad de menores, matrículas, documentos ni números de reservas. El PDF original no se incluye en el repositorio.
 
 ## Fuentes
@@ -51,3 +51,15 @@ Verificación de esta actualización: integridad de los 13 grupos y mínimo de d
 Iconos SVG originales para sol, nubes y claros, cubierto, niebla, llovizna, lluvia, lluvia engelante, nieve y tormentas, según códigos WMO. Temperaturas máxima y mínima identificadas. Cada destino previsto muestra una gráfica de probabilidad de precipitación de 0 a 100 % para las 24 horas de su fecha de visita. Selector táctil y de teclado con probabilidad y cantidad en mm del tramo elegido. Los mm incluyen el equivalente en agua de la nieve. Los registros horarios de Open-Meteo corresponden al final de cada tramo: 12–13 h utiliza 13:00; 23–24 h utiliza la medianoche siguiente.
 
 Sin bibliotecas adicionales. Se conserva la última consulta y su detalle horario para lectura offline. Las consultas antiguas sin horas invitan a actualizar; los valores nulos y las fechas fuera del horizonte se muestran sin dato, nunca como cero. Curva azul con área sombreada; los huecos sin datos no se interpolan. Carga automática al entrar en la sección si no hay una consulta horaria reciente (30 minutos), y actualización manual disponible. Caché de archivos actualizada a v5. Documentación de las variables: https://open-meteo.com/en/docs.
+
+## PWA instalable y uso sin conexión
+
+La guía incluye manifiesto con identidad y alcance propios de este repositorio (no controla otras webs de yosulin.github.io), iconos PNG de 192 y 512 px, icono maskable e icono Apple de 180 px, modo standalone y accesos rápidos. Botón «Instalar guía» con beforeinstallprompt cuando el navegador lo permite e instrucciones para Safari/iOS, Android y escritorio como alternativa. La instalación siempre la confirma el usuario.
+
+El panel de inicio muestra el estado de conexión y comprueba la descarga de todos los archivos de la guía mediante un mensaje al service worker. Se confirma «Guía lista sin conexión» solo cuando están en caché HTML, estilos, scripts, datos, manifiesto e iconos. Las listas, visitas y presupuesto siguen en localStorage. La última consulta del tiempo se conserva con sus 24 horas y fecha, sin pedir red si el navegador indica que está offline.
+
+El service worker v6 usa caché por versión y prefijo propio. Precachea la guía completa durante la instalación (fallo de cualquier archivo impide activar esa versión), sirve recursos locales desde caché y prueba la red para HTML con límite de 3,5 s y respaldo local. Solo procesa el alcance /navidad-sobre-ruedas-2026/. No elimina las cachés de otras aplicaciones.
+
+Antes de viajar, abrir la aplicación instalada con conexión y esperar al indicador de descarga; consultar también el tiempo. Foto de portada, mapa geográfico, nuevas previsiones y enlaces externos requieren internet. El esquema de la ruta y todas las fichas funcionan offline. El navegador puede liberar los datos del dispositivo; se conserva la exportación manual de listas.
+
+Verificación de PWA: manifiesto y dimensiones de PNG; precaché completo; apertura de HTML y todos los recursos con red simulada desconectada; reparación de archivos ausentes; fallo de instalación parcial; respaldo ante red lenta; aislamiento de alcance y conservación de cachés de otras apps; estados de instalación y descarga. La instalación física en iPhone/Android requiere confirmación en el propio dispositivo.
