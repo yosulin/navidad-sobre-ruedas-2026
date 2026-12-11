@@ -129,12 +129,18 @@ const h=f.hours.find(v=>v.hour===hour);
 return{hour,rain:probability(h?.rain),mm:millimetres(h?.mm)};
 }):[];
 if(!hours.some(h=>h.rain!==null||h.mm!==null))return'<p class="weather-unavailable">Sin detalle por horas para esta fecha. Pulsa «Consultar previsión» para actualizar.</p>';
-const selected=hours[12],plotX=36,plotWidth=276,step=plotWidth/24;
-const bars=hours.map(h=>{
-const height=h.rain===null?4:Math.max(1,h.rain*.8);
-return`<rect class="rain-bar${h.rain===null?' missing':''}${h.hour===12?' selected':''}" data-hour="${h.hour}" x="${plotX+h.hour*step+1}" y="${96-height}" width="${step-2}" height="${height}" rx="2"><title>${esc(hourDetail(h))}</title></rect>`;
+const selected=hours[12],plotX=8,plotWidth=260,step=plotWidth/24;
+const x=hour=>plotX+(hour+.5)*step,y=rain=>120-rain;
+// Break the curve across missing samples; an unknown hour is never drawn as dry.
+const segments=[];let segment=[];
+hours.forEach(h=>{if(h.rain===null){if(segment.length)segments.push(segment);segment=[];}else segment.push(h);});
+if(segment.length)segments.push(segment);
+const areas=segments.map(part=>{
+const path=part.map((h,i)=>(i?'L':'M')+x(h.hour)+','+y(h.rain)).join(' ');
+return`<path class="rain-area" d="${path} L${x(part[part.length-1].hour)},120 L${x(part[0].hour)},120Z"/><path class="rain-line" d="${path}"/>`;
 }).join('');
-return`<div class="rain-hourly"><div class="rain-heading"><h4>Lluvia por horas</h4><span>Probabilidad · %</span></div><svg class="rain-chart" viewBox="0 0 320 124" role="img" aria-label="Probabilidad de precipitación por horas en ${esc(c.name)}, ${dateLabel(c.date)}. Usa el selector inferior para consultar cada hora.">${[0,50,100].map(v=>`<line class="rain-gridline" x1="36" x2="312" y1="${96-v*.8}" y2="${96-v*.8}"/><text x="29" y="${100-v*.8}" text-anchor="end">${v}</text>`).join('')}${bars}${[0,6,12,18,23].map(h=>`<text x="${plotX+(h+.5)*step}" y="117" text-anchor="middle">${String(h).padStart(2,'0')}</text>`).join('')}</svg><label class="rain-selector" for="hour-${esc(c.id)}">Desliza para elegir hora<input id="hour-${esc(c.id)}" type="range" min="0" max="23" step="1" value="12" data-weather-hour="${esc(c.id)}" aria-label="Hora de la previsión de ${esc(c.name)}" aria-valuetext="${esc(hourDetail(selected))}" aria-controls="hour-detail-${esc(c.id)}"></label><output class="rain-readout" id="hour-detail-${esc(c.id)}" for="hour-${esc(c.id)}">${esc(hourDetail(selected))}</output>${hours.some(h=>h.rain===null)?'<p class="rain-missing">Barras grises: probabilidad sin dato.</p>':''}</div>`;
+const points=hours.map(h=>h.rain===null?`<rect class="rain-gap" x="${plotX+h.hour*step}" y="20" width="${step}" height="100"><title>${esc(hourDetail(h))}</title></rect>`:`<circle class="rain-point${h.hour===12?' selected':''}" data-hour="${h.hour}" cx="${x(h.hour)}" cy="${y(h.rain)}" r="0"><title>${esc(hourDetail(h))}</title></circle>`).join('');
+return`<div class="rain-hourly"><div class="rain-heading"><h4>Lluvia por horas</h4><span>Probabilidad · %</span></div><svg class="rain-chart" viewBox="0 0 320 152" role="img" aria-label="Probabilidad de precipitación por horas en ${esc(c.name)}, ${dateLabel(c.date)}. Usa el selector inferior para consultar cada hora.">${[0,20,40,60,80,100].map(v=>`<line class="rain-gridline" x1="8" x2="268" y1="${120-v}" y2="${120-v}"/><text x="282" y="${124-v}">${v} %</text>`).join('')}${areas}${points}${[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="143" text-anchor="middle">${String(h).padStart(2,'0')}</text>`).join('')}</svg><label class="rain-selector" for="hour-${esc(c.id)}">Desliza para elegir hora<input id="hour-${esc(c.id)}" type="range" min="0" max="23" step="1" value="12" data-weather-hour="${esc(c.id)}" aria-label="Hora de la previsión de ${esc(c.name)}" aria-valuetext="${esc(hourDetail(selected))}" aria-controls="hour-detail-${esc(c.id)}"></label><output class="rain-readout" id="hour-detail-${esc(c.id)}" for="hour-${esc(c.id)}">${esc(hourDetail(selected))}</output>${hours.some(h=>h.rain===null)?'<p class="rain-missing">Huecos grises: probabilidad sin dato.</p>':''}</div>`;
 }
 function renderWeather(items=[],stamp=null){
 $('#weather-grid').innerHTML=T.cities.filter(c=>!c.optional).map(c=>{
@@ -150,11 +156,11 @@ const raw=f?.hours?.find(v=>v.hour===hour);
 const h={hour,rain:probability(raw?.rain),mm:millimetres(raw?.mm)},text=hourDetail(h);
 input.setAttribute('aria-valuetext',text);
 document.getElementById('hour-detail-'+input.dataset.weatherHour).textContent=text;
-input.closest('.weather-card').querySelectorAll('.rain-bar').forEach(bar=>bar.classList.toggle('selected',Number(bar.dataset.hour)===hour));
+input.closest('.weather-card').querySelectorAll('.rain-point').forEach(bar=>bar.classList.toggle('selected',Number(bar.dataset.hour)===hour));
 });
 renderWeather(weatherCache?.items||[],weatherCache?.stamp);
 async function loadWeather(){
-const btn=$('#refresh-weather');btn.disabled=true;$('#weather-status').textContent='Consultando el tiempo y la lluvia por horas en las fechas de la ruta…';
+const btn=$('#refresh-weather');if(btn.disabled)return;btn.disabled=true;$('#weather-status').textContent='Consultando el tiempo y la lluvia por horas en las fechas de la ruta…';
 try{
 const cs=T.cities;
 const params=new URLSearchParams({latitude:cs.map(c=>c.lat).join(','),longitude:cs.map(c=>c.lon).join(','),daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max',hourly:'precipitation_probability,precipitation',timezone:'Europe/Madrid',forecast_days:'16',precipitation_unit:'mm',wind_speed_unit:'kmh'});
@@ -178,6 +184,15 @@ $('#weather-status').textContent=(weatherCache?'Se muestra la última consulta g
 }finally{btn.disabled=false;}
 }
 $('#refresh-weather').addEventListener('click',loadWeather);
+// Load when the section comes into view, retaining a recent hourly cache offline.
+const needsWeather=()=>!weatherCache?.stamp||Date.now()-Date.parse(weatherCache.stamp)>30*60*1000||!weatherCache.items?.some(f=>f.hours?.some(h=>h.rain!==null||h.mm!==null));
+if('IntersectionObserver'in window){
+const weatherObserver=new IntersectionObserver(entries=>{
+if(!entries.some(entry=>entry.isIntersecting))return;
+weatherObserver.disconnect();if(needsWeather())loadWeather();
+},{rootMargin:'200px'});
+weatherObserver.observe($('#tiempo'));
+}else if(needsWeather())loadWeather();
 save();
 if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offline-status').textContent='Guía y listas guardadas para abrir sin conexión en este navegador. Las fotografías, la previsión nueva y los enlaces externos necesitan internet.';}).catch(()=>{$('#offline-status').textContent='No se pudo activar la lectura sin conexión. Puedes imprimir la guía.';});}
 else $('#offline-status').textContent='Para activar la lectura sin conexión, abre la guía desde su servidor web.';
