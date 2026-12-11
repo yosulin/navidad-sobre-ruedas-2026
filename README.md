@@ -44,3 +44,10 @@ Sintaxis de los tres scripts; carga HTTP local; búsqueda de destinos; marcado d
 UNESCO: cinco destinos previstos con bienes inscritos y ocho oportunidades opcionales, con ficha oficial, contexto del corredor y propuesta familiar. La distinción se atribuye al bien concreto. Filtro en la guía, marcas doradas del mapa y capa opcional de cercanías. No se ha recalculado cada desvío ni confirmado una estación de combustible compatible con el vehículo; los enlaces permiten comprobarlo.
 
 Verificación de esta actualización: integridad de los 13 grupos y mínimo de dos opciones distintas, filtro de cinco destinos UNESCO, ocho fichas opcionales, selector de pernoctas, 22 marcadores del mapa con la capa activada y 14 sin ella; vista móvil de 390 px sin desbordamiento. Fuentes por ficha, consultadas el 10/12/2026.
+
+
+## Actualización: tiempo visual y lluvia por horas
+
+Iconos SVG originales para sol, nubes y claros, cubierto, niebla, llovizna, lluvia, lluvia engelante, nieve y tormentas, según códigos WMO. Temperaturas máxima y mínima identificadas. Cada destino previsto muestra una gráfica de probabilidad de precipitación de 0 a 100 % para las 24 horas de su fecha de visita. Selector táctil y de teclado con probabilidad y cantidad en mm del tramo elegido. Los mm incluyen el equivalente en agua de la nieve. Los registros horarios de Open-Meteo corresponden al final de cada tramo: 12–13 h utiliza 13:00; 23–24 h utiliza la medianoche siguiente.
+
+Sin bibliotecas adicionales. Se conserva la última consulta y su detalle horario para lectura offline. Las consultas antiguas sin horas invitan a actualizar; los valores nulos y las fechas fuera del horizonte se muestran sin dato, nunca como cero. Caché de archivos actualizada a v4. Documentación de las variables: https://open-meteo.com/en/docs.

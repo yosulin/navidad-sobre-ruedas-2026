@@ -80,12 +80,106 @@ $('#import').addEventListener('change',async e=>{const file=e.target.files[0];if
 $('#source-links').innerHTML=T.sources.map(s=>external(s[1],s[0])).join('');
 $('#print').addEventListener('click',()=>window.print());
 let openBeforePrint=[];window.addEventListener('beforeprint',()=>{openBeforePrint=Array.from(document.querySelectorAll('details')).map(d=>[d,d.open]);openBeforePrint.forEach(([d])=>d.open=true);});window.addEventListener('afterprint',()=>openBeforePrint.forEach(([d,open])=>d.open=open));
-function weatherLabel(code){if(code===0)return'Despejado';if(code<=3)return'Nubes y claros';if([45,48].includes(code))return'Niebla';if(code>=71&&code<=77||code===85||code===86)return'Nieve';if(code>=95)return'Tormentas';if(code>=51&&code<=67||code>=80&&code<=82)return'Lluvia';return'Consultar evolución';}
-function renderWeather(items=[],stamp=null){$('#weather-grid').innerHTML=T.cities.filter(c=>!c.optional).map(c=>{const f=items.find(v=>v.id===c.id);return`<article class="weather-card"><h3>${esc(c.name)}</h3><p>${dateLabel(c.date)}</p>${f?`<strong>${Math.round(f.min)}° / ${Math.round(f.max)}°</strong><p>${esc(weatherLabel(f.code))}</p><p>Lluvia: ${f.rain==null?'sin dato':Math.round(f.rain)+' %'}</p><p>Viento máx.: ${f.wind==null?'sin dato':Math.round(f.wind)+' km/h'}</p>`:'<p><strong>Sin previsión</strong>para esta fecha</p>'}</article>`;}).join('');if(stamp)$('#weather-status').textContent='Última consulta: '+new Date(stamp).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (hora de Madrid). Previsión sujeta a cambios.';}
+// WMO codes and original SVG icons: available offline without an icon library.
+function weatherInfo(code){
+if(code===0)return{kind:'sun',label:'Despejado'};
+if(code===1)return{kind:'partly',label:'Mayormente despejado'};
+if(code===2)return{kind:'partly',label:'Nubes y claros'};
+if(code===3)return{kind:'cloud',label:'Cubierto'};
+if([45,48].includes(code))return{kind:'fog',label:'Niebla'};
+if([56,57,66,67].includes(code))return{kind:'ice',label:'Lluvia engelante'};
+if([51,53,55].includes(code))return{kind:'drizzle',label:'Llovizna'};
+if([61,63,65,80,81,82].includes(code))return{kind:'rain',label:'Lluvia'};
+if([71,73,75,77,85,86].includes(code))return{kind:'snow',label:'Nieve'};
+if([95,96,97,99].includes(code))return{kind:'storm',label:'Tormentas'};
+return{kind:'unknown',label:'Sin previsión'};
+}
+function weatherIcon(kind){
+const sun='<g stroke="#bf811c" fill="none"><circle cx="25" cy="24" r="10" fill="#f8d678"/><path d="M25 6v5m0 26v5M7 24h5m26 0h5M12 11l4 4m18 18 4 4M12 37l4-4m18-18 4-4"/></g>';
+const cloud='<path d="M18 43a10 10 0 0 1-1-20 14 14 0 0 1 27-1 11 11 0 1 1 3 21Z" fill="#e2eced" stroke="#547779"/>';
+let shape=cloud;
+if(kind==='sun')shape='<g transform="translate(7 7)">'+sun+'</g>';
+if(kind==='partly')shape=sun+cloud;
+if(kind==='rain'||kind==='ice')shape+='<path d="m23 49-3 7m13-7-3 7m13-7-3 7" stroke="#3182b4"/>';
+if(kind==='drizzle')shape+='<g fill="#3182b4" stroke="none"><circle cx="22" cy="52" r="2"/><circle cx="32" cy="56" r="2"/><circle cx="42" cy="52" r="2"/></g>';
+if(kind==='snow'||kind==='ice')shape+='<path d="M32 46v14m-6-10 12 6m-12 0 12-6" stroke="#3182b4"/>';
+if(kind==='fog')shape='<path d="M14 25a10 10 0 0 1 18-7 10 10 0 0 1 18 7" fill="none" stroke="#547779"/><path d="M10 33h44M16 42h32M10 51h44" stroke="#78918d"/>';
+if(kind==='storm')shape+='<path d="m33 41-9 12h8l-3 9 14-15h-9l5-6" fill="#efc260" stroke="#ad761b"/>';
+if(kind==='unknown')shape='<circle cx="32" cy="32" r="23" fill="#f1f5f2" stroke="#91a39a"/><path d="M26 25a6 6 0 1 1 9 5c-3 2-3 3-3 7m0 6h.01" fill="none" stroke="#647d71"/>';
+return'<svg class="weather-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>';
+}
+const weatherNumber=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(n);
+const probability=n=>Number.isFinite(n)&&n>=0&&n<=100?n:null;
+const millimetres=n=>Number.isFinite(n)&&n>=0?n:null;
+function hourlyForDate(hourly,date){
+// Open-Meteo stamps accumulated precipitation at the END of each hour.
+// Shift the sample so 12–13 h uses 13:00, including next midnight for 23–24 h.
+const nextDay=new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+return Array.from({length:24},(_,hour)=>{
+const end=hour===23?nextDay+'T00:00':date+'T'+String(hour+1).padStart(2,'0')+':00';
+const i=hourly?.time?.indexOf(end)??-1;
+return{hour,rain:i<0?null:probability(hourly.precipitation_probability?.[i]),mm:i<0?null:millimetres(hourly.precipitation?.[i])};
+});
+}
+function hourText(h){return String(h).padStart(2,'0')+'–'+String(h+1).padStart(2,'0')+' h';}
+function hourDetail(h){return hourText(h.hour)+' · '+(h.rain==null?'probabilidad sin dato':Math.round(h.rain)+' %')+' · '+(h.mm==null?'cantidad sin dato':weatherNumber(h.mm)+' mm');}
+function rainChart(c,f){
+const hours=Array.isArray(f.hours)?Array.from({length:24},(_,hour)=>{
+const h=f.hours.find(v=>v.hour===hour);
+return{hour,rain:probability(h?.rain),mm:millimetres(h?.mm)};
+}):[];
+if(!hours.some(h=>h.rain!==null||h.mm!==null))return'<p class="weather-unavailable">Sin detalle por horas para esta fecha. Pulsa «Consultar previsión» para actualizar.</p>';
+const selected=hours[12],plotX=36,plotWidth=276,step=plotWidth/24;
+const bars=hours.map(h=>{
+const height=h.rain===null?4:Math.max(1,h.rain*.8);
+return`<rect class="rain-bar${h.rain===null?' missing':''}${h.hour===12?' selected':''}" data-hour="${h.hour}" x="${plotX+h.hour*step+1}" y="${96-height}" width="${step-2}" height="${height}" rx="2"><title>${esc(hourDetail(h))}</title></rect>`;
+}).join('');
+return`<div class="rain-hourly"><div class="rain-heading"><h4>Lluvia por horas</h4><span>Probabilidad · %</span></div><svg class="rain-chart" viewBox="0 0 320 124" role="img" aria-label="Probabilidad de precipitación por horas en ${esc(c.name)}, ${dateLabel(c.date)}. Usa el selector inferior para consultar cada hora.">${[0,50,100].map(v=>`<line class="rain-gridline" x1="36" x2="312" y1="${96-v*.8}" y2="${96-v*.8}"/><text x="29" y="${100-v*.8}" text-anchor="end">${v}</text>`).join('')}${bars}${[0,6,12,18,23].map(h=>`<text x="${plotX+(h+.5)*step}" y="117" text-anchor="middle">${String(h).padStart(2,'0')}</text>`).join('')}</svg><label class="rain-selector" for="hour-${esc(c.id)}">Desliza para elegir hora<input id="hour-${esc(c.id)}" type="range" min="0" max="23" step="1" value="12" data-weather-hour="${esc(c.id)}" aria-label="Hora de la previsión de ${esc(c.name)}" aria-valuetext="${esc(hourDetail(selected))}" aria-controls="hour-detail-${esc(c.id)}"></label><output class="rain-readout" id="hour-detail-${esc(c.id)}" for="hour-${esc(c.id)}">${esc(hourDetail(selected))}</output>${hours.some(h=>h.rain===null)?'<p class="rain-missing">Barras grises: probabilidad sin dato.</p>':''}</div>`;
+}
+function renderWeather(items=[],stamp=null){
+$('#weather-grid').innerHTML=T.cities.filter(c=>!c.optional).map(c=>{
+const f=items.find(v=>v.id===c.id),info=weatherInfo(f?.code);
+return`<article class="weather-card" data-weather-city="${esc(c.id)}"><div class="weather-card-heading"><div><h3>${esc(c.name)}</h3><p>${dateLabel(c.date)}</p></div>${weatherIcon(info.kind)}</div>${f?`<div class="weather-summary"><div><strong class="weather-temperature">${Math.round(f.max)}° <span>/ ${Math.round(f.min)}°</span></strong><p class="weather-condition">${esc(info.label)}</p><p class="weather-temp-key">Máxima / mínima</p></div></div><div class="weather-metrics"><span><span aria-hidden="true">☂</span> Prob. máx. <b>${probability(f.rain)===null?'sin dato':Math.round(f.rain)+' %'}</b></span><span><span aria-hidden="true">↝</span> Viento <b>${Number.isFinite(f.wind)?Math.round(f.wind)+' km/h':'sin dato'}</b></span></div>${rainChart(c,f)}`:'<p class="weather-unavailable"><b>Sin previsión</b> para esta fecha. Consulta el tiempo para comprobar su disponibilidad.</p>'}</article>`;
+}).join('');
+if(stamp)$('#weather-status').textContent='Última consulta: '+new Date(stamp).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (hora de Madrid). Previsión sujeta a cambios.';
+}
+$('#weather-grid').addEventListener('input',e=>{
+const input=e.target.closest('[data-weather-hour]');if(!input)return;
+const hour=Number(input.value),f=weatherCache?.items?.find(v=>v.id===input.dataset.weatherHour);
+const raw=f?.hours?.find(v=>v.hour===hour);
+const h={hour,rain:probability(raw?.rain),mm:millimetres(raw?.mm)},text=hourDetail(h);
+input.setAttribute('aria-valuetext',text);
+document.getElementById('hour-detail-'+input.dataset.weatherHour).textContent=text;
+input.closest('.weather-card').querySelectorAll('.rain-bar').forEach(bar=>bar.classList.toggle('selected',Number(bar.dataset.hour)===hour));
+});
 renderWeather(weatherCache?.items||[],weatherCache?.stamp);
-async function loadWeather(){const btn=$('#refresh-weather');btn.disabled=true;$('#weather-status').textContent='Consultando las fechas de la ruta…';try{const cs=T.cities;const params=new URLSearchParams({latitude:cs.map(c=>c.lat).join(','),longitude:cs.map(c=>c.lon).join(','),daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max',timezone:'Europe/Madrid',forecast_days:'16'});const res=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error();const raw=await res.json(),data=Array.isArray(raw)?raw:[raw];if(data.length!==cs.length)throw Error();const items=[];cs.forEach((c,i)=>{const d=data[i]?.daily,index=d?.time?.indexOf(c.date)??-1;if(index<0)return;const min=d.temperature_2m_min?.[index],max=d.temperature_2m_max?.[index],code=d.weather_code?.[index];if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(code))return;items.push({id:c.id,min,max,code,rain:d.precipitation_probability_max?.[index],wind:d.wind_speed_10m_max?.[index]});});weatherCache={stamp:new Date().toISOString(),items};try{localStorage.setItem(KEY+'-weather',JSON.stringify(weatherCache));}catch{}renderWeather(items,weatherCache.stamp);if(!items.length)$('#weather-status').textContent+=' El servicio no ofrece datos para las fechas del viaje.';}catch{renderWeather(weatherCache?.items||[],weatherCache?.stamp);$('#weather-status').textContent=(weatherCache?'Se muestra la última consulta guardada ('+new Date(weatherCache.stamp).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+'). ':'')+'No se ha podido actualizar. Comprueba la conexión o vuelve a intentarlo.';}finally{btn.disabled=false;}}
+async function loadWeather(){
+const btn=$('#refresh-weather');btn.disabled=true;$('#weather-status').textContent='Consultando el tiempo y la lluvia por horas en las fechas de la ruta…';
+try{
+const cs=T.cities;
+const params=new URLSearchParams({latitude:cs.map(c=>c.lat).join(','),longitude:cs.map(c=>c.lon).join(','),daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max',hourly:'precipitation_probability,precipitation',timezone:'Europe/Madrid',forecast_days:'16',precipitation_unit:'mm',wind_speed_unit:'kmh'});
+const res=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(15000)});
+if(!res.ok)throw Error();
+const raw=await res.json(),data=Array.isArray(raw)?raw:[raw];if(data.length!==cs.length)throw Error();
+const items=[];
+cs.forEach((c,i)=>{
+const d=data[i]?.daily,index=d?.time?.indexOf(c.date)??-1;if(index<0)return;
+const min=d.temperature_2m_min?.[index],max=d.temperature_2m_max?.[index],code=d.weather_code?.[index];
+if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(code))return;
+items.push({id:c.id,min,max,code,rain:probability(d.precipitation_probability_max?.[index]),wind:d.wind_speed_10m_max?.[index],hours:hourlyForDate(data[i]?.hourly,c.date)});
+});
+weatherCache={stamp:new Date().toISOString(),items};
+try{localStorage.setItem(KEY+'-weather',JSON.stringify(weatherCache));}catch{}
+renderWeather(items,weatherCache.stamp);
+if(!items.length)$('#weather-status').textContent+=' El servicio no ofrece datos para las fechas del viaje.';
+}catch{
+renderWeather(weatherCache?.items||[],weatherCache?.stamp);
+$('#weather-status').textContent=(weatherCache?'Se muestra la última consulta guardada ('+new Date(weatherCache.stamp).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+'). ':'')+'No se ha podido actualizar. Comprueba la conexión o vuelve a intentarlo.';
+}finally{btn.disabled=false;}
+}
 $('#refresh-weather').addEventListener('click',loadWeather);
 save();
 if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offline-status').textContent='Guía y listas guardadas para abrir sin conexión en este navegador. Las fotografías, la previsión nueva y los enlaces externos necesitan internet.';}).catch(()=>{$('#offline-status').textContent='No se pudo activar la lectura sin conexión. Puedes imprimir la guía.';});}
 else $('#offline-status').textContent='Para activar la lectura sin conexión, abre la guía desde su servidor web.';
 })();
+
