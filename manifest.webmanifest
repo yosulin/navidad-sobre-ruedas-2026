@@ -37,8 +37,12 @@
   ],
   "shortcuts": [
     {
-      "name": "La ruta",
-      "url": "./#ruta"
+      "name": "Panel general",
+      "url": "./#panel"
+    },
+    {
+      "name": "Destinos",
+      "url": "./#destinos"
     },
     {
       "name": "El tiempo",

@@ -1,6 +1,6 @@
 'use strict';
-const PREFIX='navidad-2026-shell-', CACHE=PREFIX+'v6';
-const FILES=['./','./index.html','./styles.css?v=6','./data.js?v=6','./places.js?v=6','./app.js?v=6','./pwa.js?v=6','./icon.svg','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
+const PREFIX='navidad-2026-shell-', CACHE=PREFIX+'v8';
+const FILES=['./','./index.html','./styles.css?v=8','./data.js?v=8','./places.js?v=8','./app.js?v=8','./pwa.js?v=8','./forecast.js?v=8','./icon.svg','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./assets/strasbourg.webp','./assets/PHOTO-CREDIT.txt'];
 const SCOPE=new URL(self.registration.scope);
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())
@@ -48,7 +48,7 @@ self.addEventListener('message',event=>{
       for(const file of FILES)if(!await cache.match(file))missing.push(file);
       if(missing.length)await cache.addAll(missing);
       const ready=(await Promise.all(FILES.map(file=>cache.match(file)))).every(Boolean);
-      event.ports[0].postMessage({ready,version:6,files:FILES.length});
-    }catch{event.ports[0].postMessage({ready:false,version:6});}
+      event.ports[0].postMessage({ready,version:8,files:FILES.length});
+    }catch{event.ports[0].postMessage({ready:false,version:8});}
   })());
 });

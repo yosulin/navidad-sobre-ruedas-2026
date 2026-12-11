@@ -1,0 +1,8 @@
+Title: Strasbourg - petite france.jpg
+Author: Obscuritatemmortumbm
+Source: https://commons.wikimedia.org/wiki/File:Strasbourg_-_petite_france.jpg
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+License URL: https://creativecommons.org/licenses/by-sa/3.0/
+Local file: strasbourg.webp
+Changes: resized to 1280 x 720, converted to WebP; displayed with CSS crop.
+The local image is distributed under the same CC BY-SA 3.0 license.

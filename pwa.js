@@ -67,7 +67,7 @@ async function prepareOffline(){
     await activated(worker);
     const status=await checkDownload(worker);
     if(!status.ready)throw Error('Missing files');
-    downloadStatus('Guía lista sin conexión. Ruta, visitas, pernoctas y listas descargadas.');
+    downloadStatus('Guía lista sin conexión. Destinos, pernoctas, listas y previsión descargados.');
   }catch{
     downloadStatus(navigator.onLine===false?'Sin conexión. No se ha podido confirmar la descarga completa. Vuelve a abrir la guía con internet antes de viajar.':'No se ha completado la descarga. Comprueba la conexión y pulsa «Comprobar descarga».');
   }finally{preparing=false;$('#check-offline').disabled=false;}
